@@ -1,6 +1,6 @@
 // ============================================================
-// KAPTAN YUNUS - 3D Deniz Kesif Oyunu (v2 - Gercek Oyun Dongusu)
-// Seviyeler · Sure · Govde Hasari · Ruzgar · Ses · Rekor
+// KAPTAN YUNUS - 3D Deniz Keşif Oyunu (v2 - Gerçek Oyun Döngüsü)
+// Seviyeler · Süre · Gövde Hasarı · Rüzgâr · Ses · Rekor
 // ============================================================
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -25,7 +25,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// ---------- GOKYUZU KUBBESI ----------
+// ---------- GÖKYÜZÜ KUBBESİ ----------
 const skyGeo = new THREE.SphereGeometry(500, 32, 20);
 const skyMat = new THREE.ShaderMaterial({
   side: THREE.BackSide,
@@ -54,7 +54,7 @@ const skyMat = new THREE.ShaderMaterial({
 const sky = new THREE.Mesh(skyGeo, skyMat);
 scene.add(sky);
 
-// ---------- ISIKLAR ----------
+// ---------- IŞIKLAR ----------
 const hemi = new THREE.HemisphereLight(0xcfeeff, 0x1e6a7a, 0.8);
 scene.add(hemi);
 
@@ -76,7 +76,7 @@ const sunDisk = new THREE.Mesh(
 sunDisk.position.set(160, 180, -260);
 scene.add(sunDisk);
 
-// ---------- DENIZ (vertex renkli, kopuklu) ----------
+// ---------- DENİZ (vertex renkli, köpüklü) ----------
 const SEA_SIZE = 640;
 const SEA_SEG = IS_MOBILE ? 90 : 140; // mobilde daha hafif deniz
 const seaGeo = new THREE.PlaneGeometry(SEA_SIZE, SEA_SIZE, SEA_SEG, SEA_SEG);
@@ -85,7 +85,7 @@ seaGeo.rotateX(-Math.PI / 2);
 const seaCol = new THREE.BufferAttribute(new Float32Array(seaGeo.attributes.position.count * 3), 3);
 seaGeo.setAttribute('color', seaCol);
 
-// Renkler isik telafisiyle koyu tutuluyor (Phong toplam isik ~1.6x carpiyor)
+// Renkler ışık telafisiyle koyu tutuluyor (Phong toplam ışık ~1.6x çarpıyor)
 const C_DEEP = new THREE.Color(0x0a4757).multiplyScalar(0.62);
 const C_MID = new THREE.Color(0x0f7c8f).multiplyScalar(0.62);
 const C_CREST = new THREE.Color(0x2fb3c4).multiplyScalar(0.62);
@@ -148,10 +148,10 @@ function cartoonMat(color, opts = {}) {
   return new THREE.MeshPhongMaterial({ color, flatShading: true, ...opts });
 }
 
-// ---------- GEMI ----------
+// ---------- GEMİ ----------
 const boat = new THREE.Group();
 
-// Kutu gemi (GLB yuklenene dek yedek)
+// Kutu gemi (GLB yüklenene dek yedek)
 const hull = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.5, 8), cartoonMat(0x8a5a2b));
 hull.position.y = 0.9; hull.castShadow = true; boat.add(hull);
 const bow = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.4, 4), cartoonMat(0x9b6631));
@@ -184,7 +184,7 @@ const wakeMat = new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true
 const wake = new THREE.Mesh(wakeGeo, wakeMat);
 scene.add(wake);
 
-// ---------- GERCEK GEMI MODELI (GLB) ----------
+// ---------- GERÇEK GEMİ MODELİ (GLB) ----------
 const gltfLoader = new GLTFLoader();
 gltfLoader.load(
   '/assets/ship.glb',
@@ -204,10 +204,10 @@ gltfLoader.load(
     boat.add(ship);
   },
   undefined,
-  (err) => console.error('Gemi modeli yuklenemedi, kutu gemiyle devam:', err)
+  (err) => console.error('Gemi modeli yüklenemedi, kutu gemiyle devam:', err)
 );
 
-// ---------- GEMI DURUMU ----------
+// ---------- GEMİ DURUMU ----------
 const state = {
   mode: 'menu',        // menu | playing | paused | gameover
   pos: new THREE.Vector3(0, 0, 0),
@@ -224,7 +224,7 @@ const state = {
   target: 8,
   windAngle: 0,
   windStrength: 1,
-  invuln: 0,           // hasar bagisikligi (sn)
+  invuln: 0,           // hasar bağışıklığı (sn)
   dolphinCooldown: 0,
   elapsed: 0,
 };
@@ -256,7 +256,7 @@ canvas.addEventListener('touchend', (e) => {
   if (e.touches.length === 0) touch.left = touch.right = touch.forward = false;
 }, { passive: true });
 
-// Mobil ekran butonlari
+// Mobil ekran butonları
 function bindHold(id, prop) {
   const b = document.getElementById(id);
   if (!b) return;
@@ -308,7 +308,7 @@ makeIsland(-60, 120, 1.2);
 makeIsland(180, -160, 1.5);
 makeIsland(-160, 40, 0.9);
 
-// ---------- HAZINELER ----------
+// ---------- HAZİNELER ----------
 const treasures = [];
 const treasureMat = new THREE.MeshPhongMaterial({ color: 0xffcf3f, emissive: 0x8a5a00, flatShading: true, shininess: 120 });
 
@@ -398,7 +398,7 @@ for (let i = 0; i < 9; i++) {
   clouds.push({ mesh: c, vx: 1 + Math.random() * 1.5 });
 }
 
-// ---------- SES MOTORU (WebAudio, dosyasiz) ----------
+// ---------- SES MOTORU (WebAudio, dosyasız) ----------
 let audioCtx = null;
 let seaGainNode = null;
 
@@ -407,14 +407,14 @@ function initAudio() {
   try {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-    // Okyanus ambiyansi: filtrelenmis beyaz gurultu + yavas dalga LFO'su
+    // Okyanus ambiyansı: filtrelenmiş beyaz gürültü + yavaş dalga LFO'su
     const len = audioCtx.sampleRate * 2;
     const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
     for (let i = 0; i < len; i++) {
       const white = Math.random() * 2 - 1;
-      last = last * 0.94 + white * 0.06; // kahverengi gurultuye yakin, daha boguk
+      last = last * 0.94 + white * 0.06; // kahverengi gürültüye yakın, daha boğuk
       data[i] = last * 3.2;
     }
     const src = audioCtx.createBufferSource();
@@ -423,7 +423,7 @@ function initAudio() {
     lp.type = 'lowpass'; lp.frequency.value = 520;
     seaGainNode = audioCtx.createGain();
     seaGainNode.gain.value = 0.10;
-    // Yavas kabarma efekti
+    // Yavaş kabarma efekti
     const lfo = audioCtx.createOscillator();
     lfo.frequency.value = 0.14;
     const lfoGain = audioCtx.createGain();
@@ -489,7 +489,7 @@ function flashDamage() {
   setTimeout(() => { vignette.style.opacity = '0'; }, 180);
 }
 
-// ---------- OYUN AKISI ----------
+// ---------- OYUN AKIŞI ----------
 function resetGame() {
   state.hp = state.maxHp;
   state.score = 0;
@@ -534,7 +534,7 @@ function gameOver() {
   if (state.score > state.best) {
     state.best = state.score;
     localStorage.setItem('kaptanYunusBest', String(state.best));
-    overBest.textContent = `YENI REKOR! ${state.best}`;
+    overBest.textContent = `YENİ REKOR! ${state.best}`;
     overBest.style.color = '#ffd95e';
   } else {
     overBest.textContent = `En iyi rekor: ${state.best}`;
@@ -554,20 +554,20 @@ function levelUp() {
   state.score += 50;
   state.hp = Math.min(state.hp + 20, state.maxHp);
   sfx.levelUp();
-  showMsg(`SEVIYE ${state.level}! Hedef: ${state.target} hazine`, '#7bf3a2');
+  showMsg(`SEVİYE ${state.level}! Hedef: ${state.target} hazine`, '#7bf3a2');
 }
 
 startBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', startGame);
 
-// ---------- GUNCELLEMELER ----------
+// ---------- GÜNCELLEMELER ----------
 function updateBoat(dt) {
   const fwd = (keys['ArrowUp'] || keys['KeyW'] || touch.forward) ? 1 : 0;
   const brake = (keys['ArrowDown'] || keys['KeyS']) ? 1 : 0;
   const left = (keys['ArrowLeft'] || keys['KeyA'] || touch.left) ? 1 : 0;
   const right = (keys['ArrowRight'] || keys['KeyD'] || touch.right) ? 1 : 0;
 
-  // Ruzgar: yelken ruzgari yakalarsa hizlanir, tersine kurek cekerse yavaslar
+  // Rüzgâr: yelken rüzgârı yakalarsa hızlanır, tersine kürek çekerse yavaşlar
   const windDot = Math.sin(state.heading) * Math.sin(state.windAngle) + Math.cos(state.heading) * Math.cos(state.windAngle);
   const windFactor = 0.75 + windDot * 0.35 * state.windStrength;
 
@@ -584,7 +584,7 @@ function updateBoat(dt) {
   state.pos.x += Math.sin(state.heading) * state.speed * dt;
   state.pos.z += Math.cos(state.heading) * state.speed * dt;
 
-  // Ada carpismasi: hasar + disari itme
+  // Ada çarpışması: hasar + dışarı itme
   if (state.invuln > 0) state.invuln -= dt;
   for (const is of islands) {
     const dx = state.pos.x - is.x;
@@ -600,7 +600,7 @@ function updateBoat(dt) {
         state.speed *= 0.3;
         sfx.damage();
         flashDamage();
-        showMsg(`GOVDE HASARI! -12 (${Math.max(state.hp, 0)}/100)`, '#ff7a59');
+        showMsg(`GÖVDE HASARI! -12 (${Math.max(state.hp, 0)}/100)`, '#ff7a59');
         if (state.hp <= 0) { state.hp = 0; gameOver(); return; }
       } else {
         state.speed *= 0.5;
@@ -608,12 +608,12 @@ function updateBoat(dt) {
     }
   }
 
-  // Sinir
+  // Sınır
   const distFromCenter = Math.hypot(state.pos.x, state.pos.z);
   if (distFromCenter > 240) {
     state.pos.multiplyScalar(240 / distFromCenter);
     state.speed *= 0.6;
-    showMsg('Acik deniz siniri! Geri don kaptan.', '#cfeef9');
+    showMsg('Açık deniz sınırı! Geri dön kaptan.', '#cfeef9');
   }
 
   // Sallanma
@@ -671,14 +671,14 @@ function updateDolphins() {
     d.mesh.rotation.y = -tangent + Math.PI / 2;
     d.mesh.rotation.z = Math.sin(d.jumpPhase) * 0.7;
 
-    // Yakindan gecme bonusu
+    // Yakından geçme bonusu
     if (state.mode === 'playing' && state.dolphinCooldown <= 0) {
       const dist = Math.hypot(x - state.pos.x, z - state.pos.z);
       if (dist < 9) {
         state.score += 5;
         state.dolphinCooldown = 6;
         sfx.dolphin();
-        showMsg('Yunus bonusu +5!', '#9be4f7');
+        showMsg('Yunus bonusu +5! 🐬', '#9be4f7');
       }
     }
   }
@@ -686,7 +686,7 @@ function updateDolphins() {
 }
 
 function updateWind(dt) {
-  // Ruzgar yonu yavasca doner, kuvveti dalgalanir
+  // Rüzgâr yönü yavaşça döner, kuvveti dalgalanır
   state.windAngle += Math.sin(state.elapsed * 0.13) * 0.15 * dt;
   state.windStrength = 0.8 + Math.sin(state.elapsed * 0.09) * 0.25 + Math.sin(state.elapsed * 0.23) * 0.1;
 }
@@ -732,15 +732,15 @@ function updateHUD() {
     : 'linear-gradient(90deg,#ff7a59,#d04530)';
   speedBar.style.width = Math.min(Math.abs(state.speed) / MAX_SPEED * 100, 100) + '%';
 
-  // Ruzgar oku: gemiye gore goreli yon
+  // Rüzgâr oku: gemiye göre göreli yön
   const rel = state.windAngle - state.heading;
   const deg = (-rel * 180 / Math.PI).toFixed(0);
   windArrow.style.transform = `rotate(${deg}deg)`;
   const wf = 0.75 + (Math.cos(rel) * 0.35 * state.windStrength);
-  windText.textContent = wf > 1.05 ? 'RUZGAR ARKADAN' : wf > 0.9 ? 'YAN RUZGAR' : 'RUZGAR ONDEDIR';
+  windText.textContent = wf > 1.05 ? 'RÜZGÂR ARKADAN' : wf > 0.9 ? 'YAN RÜZGÂR' : 'RÜZGÂR ÖNDEDİR';
 }
 
-// ---------- ANA DONGU ----------
+// ---------- ANA DÖNGÜ ----------
 const clock = new THREE.Clock();
 const camPos = new THREE.Vector3(0, 12, -20);
 const camTarget = new THREE.Vector3();
@@ -787,7 +787,7 @@ updateSea(0);
 updateHUD();
 animate();
 
-// ---------- MINI-HARITA ----------
+// ---------- MİNİ-HARİTA ----------
 const minimap = document.getElementById('minimap');
 const mctx = minimap ? minimap.getContext('2d') : null;
 
@@ -796,7 +796,7 @@ function drawMinimap() {
   const size = minimap.width;
   const c = size / 2;
   const R = c - 4;
-  const WORLD = 260; // harita yaricapi (oyun dunyasi birimi)
+  const WORLD = 260; // harita yarıçapı (oyun dünyası birimi)
   const s = R / WORLD;
 
   mctx.clearRect(0, 0, size, size);
@@ -820,7 +820,7 @@ function drawMinimap() {
     mctx.fill();
   }
 
-  // Hazineler (en yakin olani parlat)
+  // Hazineler (en yakın olanı parlat)
   let nearD = 1e9, nearT = null;
   for (const tr of treasures) {
     const dx = tr.mesh.position.x - state.pos.x;
@@ -843,7 +843,7 @@ function drawMinimap() {
     mctx.fill();
   }
 
-  // Gemi (yon oklu)
+  // Gemi (yön oklu)
   const bx = c + state.pos.x * s, bz = c + state.pos.z * s;
   mctx.save();
   mctx.translate(bx, bz);
@@ -854,7 +854,7 @@ function drawMinimap() {
   mctx.closePath(); mctx.fill();
   mctx.restore();
 
-  // Kenar halkasi
+  // Kenar halkası
   mctx.restore();
   mctx.strokeStyle = 'rgba(255,255,255,0.55)';
   mctx.lineWidth = 2;
@@ -863,5 +863,5 @@ function drawMinimap() {
   mctx.stroke();
 }
 
-// Hata ayiklama / test icin disa acik
+// Hata ayıklama / test için dışa açık
 window.__game = state;
