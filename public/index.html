@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Kaptan Yunus - 3D Web Oyunu</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; }
+    #game-canvas { display: block; width: 100%; height: 100%; }
+
+    .panel {
+      background: rgba(8, 34, 52, 0.66);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      color: #fff;
+      padding: 10px 16px;
+    }
+    .score-label { font-size: 11px; letter-spacing: 2px; color: #ffd95e; text-transform: uppercase; }
+    .score-value { font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .score-sub { font-size: 12px; color: #cfeef9; margin-top: 2px; }
+
+    /* ---------- Oyun içi HUD ---------- */
+    #in-game-hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 18px; pointer-events: none; z-index: 5; }
+    .hud-left, .hud-right { display: flex; flex-direction: column; gap: 8px; }
+
+    .mission-row { display: flex; gap: 12px; align-items: center; }
+    .mission-chip { font-size: 13px; }
+    .mission-chip b { color: #ffd95e; font-size: 16px; }
+
+    #hp-bar-wrap { width: 170px; height: 12px; background: rgba(255,255,255,0.15); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+    #hp-bar { height: 100%; width: 100%; background: linear-gradient(90deg,#6fe3a1,#3fbf72); transition: width 0.25s; }
+    #speed-bar-wrap { width: 130px; height: 8px; background: rgba(255,255,255,0.18); border-radius: 6px; overflow: hidden; margin-top: 5px; }
+    #speed-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #6fe3a1, #ffd95e, #ff7a59); transition: width 0.15s; }
+
+    .wind-box { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #dff3fb; }
+    #wind-arrow { display: inline-block; font-size: 22px; color: #9be4f7; transition: transform 0.4s; }
+    #wind-text { font-weight: 700; letter-spacing: 1px; }
+
+    .controls-panel { text-align: right; font-size: 12px; color: #dff3fb; line-height: 1.7; }
+    .controls-panel b { color: #ffd95e; }
+
+    /* ---------- Mesaj bandı ---------- */
+    #msg-banner {
+      position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
+      z-index: 6; pointer-events: none;
+      font-size: 20px; font-weight: 800; letter-spacing: 1px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      opacity: 0; transition: opacity 0.4s;
+    }
+
+    /* ---------- Hasar vinyeti ---------- */
+    #vignette {
+      position: fixed; inset: 0; z-index: 4; pointer-events: none;
+      box-shadow: inset 0 0 140px 60px rgba(220, 40, 20, 0.75);
+      opacity: 0; transition: opacity 0.25s;
+    }
+
+    /* ---------- Ekranlar ---------- */
+    .screen {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, rgba(8, 50, 76, 0.6), rgba(4, 26, 42, 0.8));
+      text-align: center; padding: 20px;
+    }
+    .title-wave { font-size: 13px; letter-spacing: 6px; color: #9be4f7; text-transform: uppercase; }
+    .title-main {
+      font-size: clamp(44px, 9vw, 88px); font-weight: 900; color: #fff;
+      text-shadow: 0 4px 0 #0d5c7d, 0 8px 24px rgba(0,0,0,0.45);
+      letter-spacing: 2px; margin: 6px 0 4px;
+    }
+    .title-sub { font-size: clamp(14px, 2.5vw, 18px); color: #cfeef9; margin-bottom: 30px; }
+    .btn {
+      pointer-events: auto; font-size: 20px; font-weight: 800; letter-spacing: 1px;
+      color: #08344a; background: linear-gradient(180deg, #ffe082, #ffb940);
+      border: none; border-radius: 999px; padding: 16px 56px; cursor: pointer;
+      box-shadow: 0 6px 0 #b37200, 0 12px 30px rgba(0,0,0,0.35);
+      transition: transform 0.1s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 3px 0 #b37200; }
+    .title-hint { margin-top: 24px; font-size: 13px; color: #a9d9ea; line-height: 1.9; }
+    .title-hint b { color: #ffd95e; }
+    .best-chip {
+      margin-top: 14px; font-size: 14px; color: #ffd95e; font-weight: 700;
+      background: rgba(255, 217, 94, 0.12); border: 1px solid rgba(255, 217, 94, 0.4);
+      padding: 6px 18px; border-radius: 999px;
+    }
+
+    /* Oyun sonu */
+    #over-screen { display: none; }
+    .over-title { font-size: clamp(36px, 7vw, 64px); font-weight: 900; color: #ff8a6a; text-shadow: 0 4px 0 #6b1f10, 0 8px 24px rgba(0,0,0,0.5); margin-bottom: 6px; }
+    .over-stats { display: flex; gap: 16px; margin: 22px 0 30px; }
+    .stat-card { background: rgba(8, 34, 52, 0.8); border: 2px solid rgba(255,255,255,0.2); border-radius: 14px; padding: 14px 26px; min-width: 110px; }
+    .stat-label { font-size: 11px; letter-spacing: 2px; color: #9be4f7; text-transform: uppercase; }
+    .stat-value { font-size: 32px; font-weight: 900; color: #fff; }
+    #over-best { font-size: 16px; font-weight: 800; margin-bottom: 26px; }
+
+    /* Duraklatma */
+    #pause-screen { display: none; background: rgba(4, 26, 42, 0.72); backdrop-filter: blur(4px); }
+    .pause-title { font-size: 46px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 #0d5c7d; margin-bottom: 12px; }
+
+    @media (max-width: 640px) {
+      .controls-panel { display: none; }
+      .wind-box { font-size: 10px; }
+    }
+
+    /* ---------- Mini-harita ---------- */
+    #minimap-wrap {
+      position: fixed; right: 16px; bottom: 16px; z-index: 5; pointer-events: none;
+      background: rgba(8, 34, 52, 0.55); border: 2px solid rgba(255,255,255,0.25);
+      border-radius: 50%; padding: 5px;
+    }
+    #minimap { display: block; border-radius: 50%; }
+    body.touch-mode #minimap-wrap { bottom: 118px; right: 12px; transform: scale(0.85); transform-origin: bottom right; }
+
+    /* ---------- Mobil butonlar ---------- */
+    #touch-controls { display: none; }
+    body.touch-mode #touch-controls {
+      display: flex; position: fixed; bottom: 18px; left: 0; right: 0;
+      justify-content: space-between; align-items: flex-end;
+      padding: 0 18px; z-index: 6;
+    }
+    .tbtn {
+      width: 76px; height: 76px; border-radius: 50%;
+      background: rgba(8, 34, 52, 0.6); border: 2px solid rgba(255,255,255,0.35);
+      color: #fff; font-size: 30px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none; -webkit-user-select: none; touch-action: none;
+      backdrop-filter: blur(4px);
+    }
+    .tbtn.active { background: rgba(255, 217, 94, 0.85); color: #08344a; border-color: #ffd95e; }
+    #btn-forward { width: 92px; height: 92px; font-size: 34px; }
+    .tbtn-group { display: flex; gap: 14px; }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="vignette"></div>
+
+  <div id="touch-controls">
+    <div class="tbtn-group">
+      <div class="tbtn" id="btn-left">◀</div>
+      <div class="tbtn" id="btn-right">▶</div>
+    </div>
+    <div class="tbtn" id="btn-forward">▲</div>
+  </div>
+
+  <div id="minimap-wrap"><canvas id="minimap" width="160" height="160"></canvas></div>
+
+  <div id="in-game-hud" style="display: none;">
+    <div class="hud-left">
+      <div class="panel score-panel" style="min-width: 170px;">
+        <div class="score-label">Görev <span id="hud-level">1</span></div>
+        <div class="score-value" id="hud-score">0</div>
+        <div class="score-sub">Hazine: <b id="hud-count">0</b>/<span id="hud-target">8</span> &nbsp;·&nbsp; Süre: <b id="hud-timer">1:15</b></div>
+        <div class="score-label" style="margin-top:6px;">Gövde</div>
+        <div id="hp-bar-wrap"><div id="hp-bar"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="panel wind-box">
+        <span id="wind-arrow">➤</span>
+        <span id="wind-text">RÜZGÂR ARKADAN</span>
+      </div>
+      <div class="panel controls-panel">
+        <b>W/↑</b> Yelken · <b>S/↓</b> Fren · <b>A-D/←→</b> Dümen · <b>P</b> Duraklat<br />
+        Rüzgâr arkadayken daha hızlı seyredersin! · En iyi: <b id="hud-best">0</b>
+        <div id="speed-bar-wrap"><div id="speed-bar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="msg-banner"></div>
+
+  <div id="title-screen" class="screen">
+    <div class="title-wave">~ ~ ~ ~ ~ ~ ~ ~ ~</div>
+    <div class="title-main">KAPTAN YUNUS</div>
+    <div class="title-sub">Rüzgârı arkana al, hazineleri topla, gövdeni sağlam tut!</div>
+    <button id="start-btn" class="btn">SEYERE BAŞLA</button>
+    <div class="title-hint">
+      <b>W / ↑</b> yelken aç · <b>A-D</b> dümen tut · <b>P</b> duraklat<br />
+      Her seviyede süre bitmeden hedef hazine sayısına ulaş · Adalara çarpma!<br />
+      Rüzgârı arkana alırsan yelken daha hızlı dolar · Yunuslara yaklaş, bonus kap 🐬
+    </div>
+    <div class="best-chip" id="title-best">En iyi rekor: 0</div>
+  </div>
+
+  <div id="over-screen" class="screen">
+    <div class="over-title">SEFER SONA ERDİ</div>
+    <div class="title-sub" id="over-reason">Gemi battı ya da süre doldu, kaptan...</div>
+    <div class="over-stats">
+      <div class="stat-card"><div class="stat-label">Puan</div><div class="stat-value" id="over-score">0</div></div>
+      <div class="stat-card"><div class="stat-label">Seviye</div><div class="stat-value" id="over-level">1</div></div>
+      <div class="stat-card"><div class="stat-label">Hazine</div><div class="stat-value" id="over-collected">0</div></div>
+    </div>
+    <div id="over-best">En iyi rekor: 0</div>
+    <button id="restart-btn" class="btn">TEKRAR SEFERE ÇIK</button>
+  </div>
+
+  <div id="pause-screen" class="screen">
+    <div class="pause-title">DURAKLADI</div>
+    <div class="title-sub">Demirde bekliyorsun, kaptan</div>
+    <button id="resume-btn" class="btn">DEVAM ET (P)</button>
+  </div>
+
+  <script src="./bundle.js"></script>
+  <script>
+    document.getElementById('title-best').textContent = 'En iyi rekor: ' + (localStorage.getItem('kaptanYunusBest') || 0);
+    document.getElementById('resume-btn').addEventListener('click', () => {
+      const ev = new KeyboardEvent('keydown', { code: 'KeyP' });
+      window.dispatchEvent(ev);
+    });
+  </script>
+</body>
+</html>
