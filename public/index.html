@@ -133,6 +133,40 @@
     .tbtn.active { background: rgba(255, 217, 94, 0.85); color: #08344a; border-color: #ffd95e; }
     #btn-forward { width: 92px; height: 92px; font-size: 34px; }
     .tbtn-group { display: flex; gap: 14px; }
+
+    /* ---------- ÇIRAK balonu ---------- */
+    #cirak-bubble {
+      position: fixed; left: 16px; bottom: 16px; max-width: 360px; z-index: 6;
+      display: none; pointer-events: none;
+      border-left: 4px solid #ffd95e;
+    }
+    body.touch-mode #cirak-bubble { left: 12px; bottom: 208px; max-width: 300px; }
+    .cirak-name { font-size: 11px; letter-spacing: 2px; color: #ffd95e; text-transform: uppercase; }
+    .cirak-text { font-size: 14px; color: #fff; line-height: 1.5; margin-top: 3px; }
+
+    /* ---------- Balık tutma ipucu ---------- */
+    #fish-prompt {
+      position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%);
+      z-index: 6; pointer-events: none; display: none;
+      font-size: 18px; font-weight: 800; letter-spacing: 1px;
+      color: #9be4f7; text-shadow: 0 2px 8px rgba(0,0,0,0.7); text-align: center;
+    }
+    body.touch-mode #fish-prompt { bottom: 300px; }
+    #fish-prompt.bite { color: #ffd95e; animation: pulse 0.4s infinite alternate; }
+    @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.15); } }
+
+    /* ---------- Liman paneli ---------- */
+    #dock-panel {
+      position: fixed; top: 130px; left: 50%; transform: translateX(-50%);
+      z-index: 7; display: none; text-align: center; pointer-events: none;
+      border-top: 3px solid #ffd95e;
+    }
+    .dock-text { font-size: 14px; color: #fff; line-height: 1.7; }
+    .dock-text b { color: #ffd95e; }
+
+    /* Saat kutusu */
+    .clock-box { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    #clock-icon { font-size: 18px; }
   </style>
 </head>
 <body>
@@ -145,7 +179,10 @@
       <div class="tbtn" id="btn-left">◀</div>
       <div class="tbtn" id="btn-right">▶</div>
     </div>
-    <div class="tbtn" id="btn-forward">▲</div>
+    <div class="tbtn-group">
+      <div class="tbtn" id="btn-action">🎣</div>
+      <div class="tbtn" id="btn-forward">▲</div>
+    </div>
   </div>
 
   <div id="minimap-wrap"><canvas id="minimap" width="160" height="160"></canvas></div>
@@ -158,22 +195,39 @@
         <div class="score-sub">Hazine: <b id="hud-count">0</b>/<span id="hud-target">8</span> &nbsp;·&nbsp; Süre: <b id="hud-timer">1:15</b></div>
         <div class="score-label" style="margin-top:6px;">Gövde</div>
         <div id="hp-bar-wrap"><div id="hp-bar"></div></div>
+        <div class="score-sub" style="margin-top:6px;">Kese: <b id="hud-coins">0</b> altın · Balık: <b id="hud-fish">0</b></div>
       </div>
     </div>
     <div class="hud-right">
+      <div class="panel clock-box">
+        <span id="clock-icon">☀</span>
+        <span id="clock-text">GÜNDÜZ</span>
+      </div>
       <div class="panel wind-box">
         <span id="wind-arrow">➤</span>
         <span id="wind-text">RÜZGÂR ARKADAN</span>
       </div>
       <div class="panel controls-panel">
         <b>W/↑</b> Yelken · <b>S/↓</b> Fren · <b>A-D/←→</b> Dümen · <b>P</b> Duraklat<br />
-        Rüzgâr arkadayken daha hızlı seyredersin! · En iyi: <b id="hud-best">0</b>
+        <b>F</b> Balık tut · <b>Boşluk</b> Çek · <b>R</b> Onar (limanda) · En iyi: <b id="hud-best">0</b>
         <div id="speed-bar-wrap"><div id="speed-bar"></div></div>
       </div>
     </div>
   </div>
 
   <div id="msg-banner"></div>
+
+  <div id="cirak-bubble" class="panel">
+    <div class="cirak-name">ÇIRAK</div>
+    <div class="cirak-text" id="cirak-text"></div>
+  </div>
+
+  <div id="fish-prompt"></div>
+
+  <div id="dock-panel" class="panel">
+    <div class="score-label">LİMAN — LİMAN EVİ</div>
+    <div class="dock-text" id="dock-text"></div>
+  </div>
 
   <div id="title-screen" class="screen">
     <div class="title-wave">~ ~ ~ ~ ~ ~ ~ ~ ~</div>
@@ -182,8 +236,9 @@
     <button id="start-btn" class="btn">SEYERE BAŞLA</button>
     <div class="title-hint">
       <b>W / ↑</b> yelken aç · <b>A-D</b> dümen tut · <b>P</b> duraklat<br />
-      Her seviyede süre bitmeden hedef hazine sayısına ulaş · Adalara çarpma!<br />
-      Rüzgârı arkana alırsan yelken daha hızlı dolar · Yunuslara yaklaş, bonus kap 🐬
+      Hedef hazineyi süre bitmeden topla · Adalara çarpma! · Yunuslara yaklaş 🐬<br />
+      <b>F</b> ile balık tut, gece balıklar daha kıvırcık! · Limana dön, balıkları sat,<br />
+      gemini onar · Yanındaki Çırak seninle konuşur, gece fenerini yakar
     </div>
     <div class="best-chip" id="title-best">En iyi rekor: 0</div>
   </div>
