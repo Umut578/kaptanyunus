@@ -16,7 +16,7 @@ permissions:
 
 env:
   ZIP_PATH: kaptanyunus-grafik-guncelleme.zip
-  TARGET_DIR: kaptanyunus-grafik-guncelleme
+  TARGET_DIR: v4-gpu
 
 jobs:
   unzip:
