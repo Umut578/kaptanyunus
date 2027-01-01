@@ -8,7 +8,7 @@ name: Unzip kaptanyunus-grafik-guncelleme
 on:
   push:
     paths:
-      - "kaptanyunus-grafik-guncelleme.zip"
+      - \"kaptanyunus-grafik-guncelleme.zip\"
   workflow_dispatch:
 
 permissions:
@@ -22,6 +22,15 @@ jobs:
   unzip:
     runs-on: ubuntu-24.04
     steps:
+      - name: En güncel Git'i kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y software-properties-common
+          sudo add-apt-repository -y ppa:git-core/ppa
+          sudo apt-get update
+          sudo apt-get install -y git
+          git --version
+
       - name: Repoyu çek
         uses: actions/checkout@v4
         with:
