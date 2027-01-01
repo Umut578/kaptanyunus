@@ -8,7 +8,7 @@ name: Unzip kaptanyunus-grafik-guncelleme
 on:
   push:
     paths:
-      - \"kaptanyunus-grafik-guncelleme.zip\"
+      - "kaptanyunus-grafik-guncelleme.zip"
   workflow_dispatch:
 
 permissions:
