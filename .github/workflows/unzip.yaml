@@ -1,7 +1,6 @@
 # .github/workflows/unzipper.yaml
-# kaptanyunus-grafik-guncelleme.zip dosyasını repo içinde açar.
-# Zip dosyası repo köküne (veya ZIP_PATH ile belirtilen yere) konulup push edildiğinde
-# çalışır. Elle de tetiklenebilir (workflow_dispatch).
+# kaptanyunus-grafik-guncelleme.zip dosyasını repo içindeki v4-gpu/ klasörüne açar.
+# Repo SHA-256 object format kullandığı için actions/checkout yerine git ile çekiyoruz.
 
 name: Unzip kaptanyunus-grafik-guncelleme
 
@@ -22,20 +21,17 @@ jobs:
   unzip:
     runs-on: ubuntu-24.04
     steps:
-      - name: En güncel Git'i kur
+      - name: Repoyu çek (SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y software-properties-common
-          sudo add-apt-repository -y ppa:git-core/ppa
-          sudo apt-get update
-          sudo apt-get install -y git
-          git --version
-
-      - name: Repoyu çek
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-          fetch-depth: 1
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "$BRANCH"
+          git checkout -B "$BRANCH" FETCH_HEAD
+          # Zip dosyası push'ta geldiği için fetch sonrası da olduğundan emin ol
+          git status --short | head
 
       - name: Zip dosyasının varlığını kontrol et
         run: |
@@ -59,6 +55,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "Commit edilecek değişiklik yok."
           else
-            git commit -m "Unzip: $ZIP_PATH açıldı"
-            git push
+            git commit -m "Unzip: $ZIP_PATH -> $TARGET_DIR"
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
